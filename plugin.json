@@ -1,0 +1,12 @@
+{
+  "name": "pink",
+  "displayName": "Pink",
+  "description": "Interactive Pink AI Companion plugin with a side-pane MCP App UI, character portrait, lifecycle hooks, and custom theme.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/pink Chào Pink, mở bảng tương tác và bắt đầu làm việc nào!",
+    "/pink Hãy cùng tôi review đoạn code hiện tại nhé",
+    "Mở bảng tương tác Pink ở khung phụ bên phải"
+  ]
+}

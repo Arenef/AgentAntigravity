@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pink": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/src/server.js",
+        "--plugin_root=${PLUGIN_ROOT}",
+        "--data_dir=${PLUGIN_ROOT}/data"
+      ]
+    }
+  }
+}

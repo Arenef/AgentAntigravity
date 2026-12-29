@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pink</title>
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="emblem">P</div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tabPink" onclick="switchView('pink')">Pink</button>
+        <button class="nav-tab" id="tabSchedule" onclick="switchView('schedule')">Lịch trình</button>
+      </div>
+    </div>
+    <div class="timer-group">
+      <button id="timerDisplay" onclick="toggleTimer()">50:00</button>
+      <button onclick="resetTimer()">Reset</button>
+    </div>
+  </header>
+
+  <div id="companionView" class="view-panel">
+  <main class="stage" id="stage">
+    <div class="hud-top">
+      <div class="hud-meta">
+        <div>USER: <strong>Developer</strong> · UNIT <strong>PINK</strong> · v0.1</div>
+        <div>SYNC: <strong>99.99%</strong></div>
+      </div>
+      <div class="hud-status">Chế độ làm việc nghiêm túc</div>
+    </div>
+
+    <div id="charRig" class="char-rig">
+      <div class="char-breath">
+        <div id="charMotion" class="char-motion">
+          <svg class="rig-svg" viewBox="374 20 980 1340" preserveAspectRatio="xMidYMax meet">
+            <defs>
+              <clipPath id="thighClip">
+                <rect x="0" y="0" width="1728" height="1360" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#thighClip)">
+              <g id="hairSwayWrap" class="hair-sway-wrap">
+                <image id="layerHairBack" class="hair-sway" x="0" y="0" width="1728" height="2304" opacity="0" />
+              </g>
+              <image id="layerBase" x="0" y="0" width="1728" height="2304" />
+              <image id="layerEyes" x="0" y="0" width="1728" height="2304" opacity="0" />
+              <image id="layerMouth" x="0" y="0" width="1728" height="2304" opacity="0" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="dialogue-card">
+    <div class="dialogue-title">PINK // CHAT</div>
+    <div class="dialogue-text" id="dialogue">Đang kết nối với hệ thống...</div>
+    <form class="chat-input-row" onsubmit="sendChatMessage(event)">
+      <input id="chatInput" type="text" placeholder="Nhắn với Pink..." autocomplete="off" />
+      <button type="submit">Gửi</button>
+    </form>
+  </section>
+  </div>
+
+  <!-- Schedule View -->
+  <div id="scheduleView" class="view-panel hidden">
+    <section class="schedule-panel">
+      <div class="sch-header">
+        <div>
+          <div class="sch-kicker">LỊCH TRÌNH TRONG NGÀY</div>
+          <div class="sch-date-title" id="schDateTitle">Hôm nay</div>
+        </div>
+        <button class="sch-add-btn" onclick="openScheduleModal()">+ Thêm lịch trình</button>
+      </div>
+
+      <div class="sch-progress-card">
+        <div class="sch-date-nav">
+          <button class="sch-nav-btn" onclick="shiftDate(-1)">&lt;</button>
+          <button class="sch-nav-btn" onclick="goToday()">Hôm nay</button>
+          <button class="sch-nav-btn" onclick="shiftDate(1)">&gt;</button>
+        </div>
+        <div class="sch-progress-wrap">
+          <div class="sch-progress-meta">
+            <span id="schDoneText">0/0 hoàn thành</span>
+            <span id="schPercentText">0%</span>
+          </div>
+          <div class="sch-progress-track">
+            <div class="sch-progress-fill" id="schProgressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sch-filters" id="schFilters">
+        <button class="sch-chip active" onclick="setCategoryFilter('Tất cả', this)">Tất cả</button>
+        <button class="sch-chip" onclick="setCategoryFilter('Công việc', this)">Công việc</button>
+        <button class="sch-chip" onclick="setCategoryFilter('Học tập', this)">Học tập</button>
+        <button class="sch-chip" onclick="setCategoryFilter('Cá nhân', this)">Cá nhân</button>
+        <button class="sch-chip" onclick="setCategoryFilter('Sức khỏe', this)">Sức khỏe</button>
+      </div>
+
+      <div class="sch-timeline" id="schTimeline"></div>
+    </section>
+  </div>
+
+  <!-- Add/Edit Schedule Modal -->
+  <div id="schModalBackdrop" class="sch-modal-backdrop hidden">
+    <form class="sch-modal" onsubmit="saveScheduleForm(event)">
+      <h3 id="schModalTitle">Thêm lịch trình</h3>
+      <input type="hidden" id="schEditId" />
+      <div class="sch-field">
+        <label>Tiêu đề</label>
+        <input id="schTitle" type="text" required placeholder="VD: Đọc tài liệu & viết code..." />
+      </div>
+      <div class="sch-row-2">
+        <div class="sch-field">
+          <label>Bắt đầu</label>
+          <input id="schStart" type="time" required value="09:00" />
+        </div>
+        <div class="sch-field">
+          <label>Kết thúc</label>
+          <input id="schEnd" type="time" required value="10:00" />
+        </div>
+      </div>
+      <div class="sch-field">
+        <label>Danh mục</label>
+        <select id="schCategory">
+          <option value="Công việc">Công việc</option>
+          <option value="Học tập">Học tập</option>
+          <option value="Cá nhân">Cá nhân</option>
+          <option value="Sức khỏe">Sức khỏe</option>
+        </select>
+      </div>
+      <div class="sch-field">
+        <label>Ghi chú</label>
+        <textarea id="schNote" rows="2" placeholder="Ghi chú ngắn..."></textarea>
+      </div>
+      <div class="sch-modal-footer">
+        <button type="button" class="sch-nav-btn" onclick="closeScheduleModal()">Hủy</button>
+        <button type="submit" class="sch-add-btn">Lưu</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    let nextId = 1;
+    const pending = new Map();
+    const isPreview = window.parent === window;
+    let hasToolResult = false;
+    let lastStateVersion = 0;
+    let lastScheduleVersion = 0;
+
+    const stageEl = document.getElementById("stage");
+    const charRigEl = document.getElementById("charRig");
+    const charMotionEl = document.getElementById("charMotion");
+    const hairSwayWrapEl = document.getElementById("hairSwayWrap");
+    const layerHairBackEl = document.getElementById("layerHairBack");
+    const layerBaseEl = document.getElementById("layerBase");
+    const layerEyesEl = document.getElementById("layerEyes");
+    const layerMouthEl = document.getElementById("layerMouth");
+
+    // --- Layered Assets (0px offset on 1728x2304 canvas) ---
+    const EYE_ASSETS = {};   // { open, half, closed, left, right }
+    const MOUTH_ASSETS = {}; // { 0, 1, 2, 3 }
+    let currentGaze = "open"; // "open" | "left" | "right"
+    let isBlinking = false;
+    let isPointerInside = false;
+    let blinkTimer = null;
+    let gazeTimer = null;
+
+    function preloadImages(urls) {
+      for (const url of urls) {
+        if (!url) continue;
+        const img = new Image();
+        img.src = url;
+      }
+    }
+
+    function applyLayers(layers, fallbackPortrait) {
+      if (layers?.base && layers?.hairBack && layers?.eyes?.open) {
+        preloadImages([
+          layers.hairBack,
+          layers.base,
+          layers.eyes.open,
+          layers.eyes.half,
+          layers.eyes.closed,
+          layers.eyes.left,
+          layers.eyes.right,
+          layers.mouth?.[0],
+          layers.mouth?.[1],
+          layers.mouth?.[2],
+          layers.mouth?.[3],
+        ]);
+        layerHairBackEl.setAttribute("href", layers.hairBack);
+        layerHairBackEl.setAttribute("opacity", "1");
+        layerBaseEl.setAttribute("href", layers.base);
+        Object.assign(EYE_ASSETS, layers.eyes);
+        setEyeLayer("open");
+        if (layers.mouth?.[0]) {
+          Object.assign(MOUTH_ASSETS, layers.mouth);
+          setMouthLevel(0);
+        }
+      } else if (fallbackPortrait) {
+        layerHairBackEl.setAttribute("opacity", "0");
+        layerBaseEl.setAttribute("href", fallbackPortrait);
+        layerEyesEl.setAttribute("opacity", "0");
+        layerMouthEl.setAttribute("opacity", "0");
+      }
+    }
+
+    // --- 1. Pointer Parallax + Hair Follow + Eye Gaze ---
+    stageEl.addEventListener("pointermove", (e) => {
+      isPointerInside = true;
+      const rect = stageEl.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      const tx = (nx * 4.5).toFixed(2);
+      const ty = (ny * 2.5).toFixed(2);
+      const rot = (nx * 0.85).toFixed(2);
+      charRigEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)`;
+
+      // Subtle hair counter-lag with pointer movement
+      const hairLag = (-nx * 1.1).toFixed(2);
+      hairSwayWrapEl.style.transform = `rotate(${hairLag}deg)`;
+
+      // Eyes follow horizontal pointer position
+      const nextGaze = nx < -0.25 ? "left" : nx > 0.25 ? "right" : "open";
+      if (nextGaze !== currentGaze) {
+        currentGaze = nextGaze;
+        if (!isBlinking) setEyeLayer(currentGaze);
+      }
+    });
+
+    stageEl.addEventListener("pointerleave", () => {
+      isPointerInside = false;
+      charRigEl.style.transform = "translate3d(0px, 0px, 0) rotate(0deg)";
+      hairSwayWrapEl.style.transform = "rotate(0deg)";
+      currentGaze = "open";
+      if (!isBlinking) setEyeLayer("open");
+    });
+
+    // --- 2. Reaction Animations (.bounce / .serious-nod) ---
+    function triggerRigAnimation(cls, durationMs) {
+      charRigEl.classList.remove("bounce", "serious-nod");
+      void charRigEl.offsetWidth; // force reflow so animation replays cleanly
+      charRigEl.classList.add(cls);
+      setTimeout(() => charRigEl.classList.remove(cls), durationMs);
+    }
+
+    function triggerBounce() { triggerRigAnimation("bounce", 400); }
+    function triggerSeriousNod() { triggerRigAnimation("serious-nod", 540); }
+
+    // --- 3. Living Eye Blink (3-6s random + 16% double blink) & Idle Gaze ---
+    function setEyeLayer(state) {
+      const src = EYE_ASSETS[state] || EYE_ASSETS.open;
+      if (!src) {
+        layerEyesEl.setAttribute("opacity", "0");
+        return;
+      }
+      layerEyesEl.setAttribute("href", src);
+      layerEyesEl.setAttribute("opacity", "1");
+    }
+
+    function runBlinkSequence(allowDouble = true) {
+      if (isBlinking || !EYE_ASSETS.half || !EYE_ASSETS.closed) return;
+      isBlinking = true;
+      setEyeLayer("half");
+      setTimeout(() => {
+        setEyeLayer("closed");
+        setTimeout(() => {
+          setEyeLayer("half");
+          setTimeout(() => {
+            isBlinking = false;
+            setEyeLayer(currentGaze);
+            if (allowDouble && Math.random() < 0.16) {
+              setTimeout(() => runBlinkSequence(false), 145);
+            }
+          }, 40);
+        }, 75);
+      }, 45);
+    }
+
+    function scheduleNextBlink() {
+      clearTimeout(blinkTimer);
+      const delay = 3000 + Math.random() * 3000;
+      blinkTimer = setTimeout(() => {
+        runBlinkSequence(true);
+        scheduleNextBlink();
+      }, delay);
+    }
+
+    function scheduleIdleGaze() {
+      clearTimeout(gazeTimer);
+      const delay = 4000 + Math.random() * 4000;
+      gazeTimer = setTimeout(() => {
+        if (!isPointerInside && EYE_ASSETS.left && EYE_ASSETS.right) {
+          const dir = Math.random() < 0.5 ? "left" : "right";
+          currentGaze = dir;
+          if (!isBlinking) setEyeLayer(dir);
+          const holdMs = 1200 + Math.random() * 1200;
+          setTimeout(() => {
+            if (!isPointerInside) {
+              currentGaze = "open";
+              if (!isBlinking) setEyeLayer("open");
+            }
+          }, holdMs);
+        }
+        scheduleIdleGaze();
+      }, delay);
+    }
+
+    // --- 4. Web Audio API & Text-Driven Lip-Sync + Prosody ---
+    let audioCtx = null;
+    let activeSource = null;
+    let lipRaf = null;
+    let textLipTimer = null;
+
+    function setMouthLevel(level) {
+      const src = MOUTH_ASSETS[level] || MOUTH_ASSETS[0];
+      if (!src) {
+        layerMouthEl.setAttribute("opacity", "0");
+        return;
+      }
+      layerMouthEl.setAttribute("href", src);
+      layerMouthEl.setAttribute("opacity", "1");
+    }
+
+    function stopLipSync() {
+      if (lipRaf) cancelAnimationFrame(lipRaf);
+      lipRaf = null;
+      if (textLipTimer) clearTimeout(textLipTimer);
+      textLipTimer = null;
+      setMouthLevel(0);
+      charMotionEl.style.transform = "translate3d(0px, 0px, 0) rotate(0deg)";
+    }
+
+    function playTextLipSync(text) {
+      if (activeSource || !MOUTH_ASSETS[1]) return;
+      if (textLipTimer) clearTimeout(textLipTimer);
+      textLipTimer = null;
+
+      const tokens = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) {
+        setMouthLevel(0);
+        return;
+      }
+
+      // Build syllable-like target mouth levels from words and punctuation
+      const steps = [];
+      for (const word of tokens) {
+        const clean = word.replace(/[.,!?;:…]+$/g, "");
+        const hasPause = /[.,!?;:…]$/.test(word);
+        const pulses = Math.max(1, Math.min(3, Math.ceil(clean.length / 3)));
+        for (let p = 0; p < pulses; p++) {
+          const openLvl = /[aăâoôơeêàáảãạằắẳẵặầấẩẫậòóỏõọồốổỗộờớởỡợèéẻẽẹềếểễệ]/i.test(clean)
+            ? (Math.random() < 0.45 ? 3 : 2)
+            : (Math.random() < 0.5 ? 2 : 1);
+          steps.push({ level: openLvl, ms: 75 + Math.random() * 45 });
+          steps.push({ level: p === pulses - 1 ? 0 : 1, ms: 55 + Math.random() * 35 });
+        }
+        if (hasPause) steps.push({ level: 0, ms: 190 });
+      }
+      steps.push({ level: 0, ms: 0 });
+
+      let idx = 0;
+      let curLvl = 0;
+      const startTs = performance.now();
+
+      function nextStep() {
+        if (activeSource || idx >= steps.length) {
+          stopLipSync();
+          return;
+        }
+        const target = steps[idx].level;
+        // Step smoothly by at most +-1 level
+        if (target !== curLvl) {
+          curLvl += target > curLvl ? 1 : -1;
+          setMouthLevel(curLvl);
+          const energy = curLvl / 3;
+          const elapsed = performance.now() - startTs;
+          const bobY = (-energy * 1.8).toFixed(2);
+          const tiltDeg = (Math.sin(elapsed * 0.006) * energy * 0.85).toFixed(2);
+          charMotionEl.style.transform = `translate3d(0px, ${bobY}px, 0) rotate(${tiltDeg}deg)`;
+          textLipTimer = setTimeout(nextStep, 48);
+          return;
+        }
+        const waitMs = steps[idx].ms;
+        idx++;
+        if (idx >= steps.length) {
+          stopLipSync();
+          return;
+        }
+        textLipTimer = setTimeout(nextStep, waitMs);
+      }
+
+      nextStep();
+    }
+
+    async function playVoiceBuffer(arrayBuffer, volume = 0.8) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      if (activeSource) {
+        try { activeSource.stop(); } catch (_) {}
+      }
+      stopLipSync();
+
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+      const src = audioCtx.createBufferSource();
+      src.buffer = decoded;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = volume;
+
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.72;
+
+      // Branch 1: speaker output; Branch 2: pre-gain amplitude analysis
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.connect(analyser);
+
+      const samples = new Float32Array(analyser.fftSize);
+      let emaRms = 0;
+      let currentLevel = 0;
+      let lastStepTs = 0;
+
+      function tick(nowTs) {
+        analyser.getFloatTimeDomainData(samples);
+        let sumSq = 0;
+        for (let i = 0; i < samples.length; i++) sumSq += samples[i] * samples[i];
+        const rms = Math.sqrt(sumSq / samples.length);
+
+        const alpha = rms > emaRms ? 0.54 : 0.27;
+        emaRms += alpha * (rms - emaRms);
+
+        let targetLevel = 0;
+        if (emaRms > 0.14) targetLevel = 3;
+        else if (emaRms > 0.075) targetLevel = 2;
+        else if (emaRms > 0.025) targetLevel = 1;
+
+        if (targetLevel !== currentLevel && nowTs - lastStepTs >= 50) {
+          currentLevel += targetLevel > currentLevel ? 1 : -1;
+          lastStepTs = nowTs;
+          setMouthLevel(currentLevel);
+        }
+
+        // Micro-Live2D Prosody
+        const energy = Math.min(1, emaRms * 5.2);
+        const bobY = (-energy * 2.4 + Math.sin(nowTs * 0.009) * energy * 1.4).toFixed(2);
+        const tiltDeg = (Math.sin(nowTs * 0.0045) * energy * 1.2).toFixed(2);
+        charMotionEl.style.transform = `translate3d(0px, ${bobY}px, 0) rotate(${tiltDeg}deg)`;
+
+        lipRaf = requestAnimationFrame(tick);
+      }
+
+      src.onended = () => {
+        activeSource = null;
+        stopLipSync();
+      };
+
+      activeSource = src;
+      src.start(0);
+      lipRaf = requestAnimationFrame(tick);
+    }
+
+    // --- MCP App Bridge ---
+    function rpcRequest(method, params) {
+      const id = nextId++;
+      return new Promise((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+      });
+    }
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || msg.jsonrpc !== "2.0") return;
+
+      if (msg.id && pending.has(msg.id)) {
+        const { resolve, reject } = pending.get(msg.id);
+        pending.delete(msg.id);
+        msg.error ? reject(msg.error) : resolve(msg.result);
+        return;
+      }
+
+      if (msg.method === "ui/notifications/tool-result") {
+        const data = msg.params?.structuredContent;
+        if (data?.version) lastStateVersion = data.version;
+        if (data?.dialogue) {
+          hasToolResult = true;
+          applyStateUpdate(data);
+        }
+      }
+    });
+
+    function applyStateUpdate(data) {
+      if (!data?.dialogue) return;
+      setDialogue(data.dialogue);
+      if (data.expression === "serious" || data.expression === "focused" || data.expression === "alert") {
+        triggerSeriousNod();
+      } else {
+        triggerBounce();
+      }
+    }
+
+    function setDialogue(text) {
+      document.getElementById("dialogue").textContent = text;
+      playTextLipSync(text);
+    }
+
+    function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+
+      if (isPreview) {
+        setDialogue(`[Bạn]: ${text}`);
+        triggerBounce();
+        return;
+      }
+
+      rpcRequest("ui/message", {
+        role: "user",
+        content: [{ type: "text", text }],
+      }).catch((err) => setDialogue("Không gửi được tin nhắn: " + err.message));
+    }
+
+    async function init() {
+      scheduleNextBlink();
+      scheduleIdleGaze();
+
+      if (isPreview) {
+        layerBaseEl.setAttribute("href", "./pink.png");
+        applyLayers({
+          base: "./layers/base.png",
+          hairBack: "./layers/hair_back.png",
+          eyes: {
+            open: "./layers/eyes_open.png",
+            half: "./layers/eyes_half.png",
+            closed: "./layers/eyes_closed.png",
+            left: "./layers/eyes_left.png",
+            right: "./layers/eyes_right.png",
+          },
+          mouth: {
+            0: "./layers/mouth_0.png",
+            1: "./layers/mouth_1.png",
+            2: "./layers/mouth_2.png",
+            3: "./layers/mouth_3.png",
+          },
+        }, "./pink.png");
+        loadSchedulesLocal();
+        setDialogue("Chào buổi tối! Cậu đã uống nước chưa? Nghỉ mắt một chút rồi cùng code tiếp nhé.");
+        triggerBounce();
+        return;
+      }
+
+      await rpcRequest("ui/initialize", {
+        protocolVersion: "2025-03-26",
+        appInfo: { name: "Pink", version: "0.1.0" },
+        appCapabilities: {},
+      });
+      window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized" }, "*");
+
+      const [res, schRes] = await Promise.all([
+        rpcRequest("tools/call", { name: "app_get_portrait", arguments: {} }),
+        rpcRequest("tools/call", { name: "app_schedule_get", arguments: {} }),
+      ]);
+      const content = res?.structuredContent;
+      applyLayers(content?.layers, content?.portraitUrl);
+      if (content?.state?.version) lastStateVersion = content.state.version;
+      if (content?.state?.scheduleVersion) lastScheduleVersion = content.state.scheduleVersion;
+      if (!hasToolResult) {
+        const savedDialogue = content?.state?.dialogue;
+        setDialogue(savedDialogue || "Pink đã sẵn sàng! Hôm nay chúng ta sẽ code gì nào?");
+      }
+      scheduleItems = schRes?.structuredContent?.items || [];
+      renderSchedule();
+      triggerBounce();
+
+      setInterval(async () => {
+        if (document.visibilityState !== "visible") return;
+        try {
+          const st = await rpcRequest("tools/call", { name: "app_get_state", arguments: {} });
+          const data = st?.structuredContent;
+          if (data && data.version !== lastStateVersion) {
+            lastStateVersion = data.version;
+            applyStateUpdate(data);
+          }
+          if (data && data.scheduleVersion !== lastScheduleVersion) {
+            lastScheduleVersion = data.scheduleVersion;
+            const sr = await rpcRequest("tools/call", { name: "app_schedule_get", arguments: {} });
+            scheduleItems = sr?.structuredContent?.items || [];
+            renderSchedule();
+          }
+        } catch (_) {}
+      }, 1500);
+    }
+
+    // --- Schedule Feature ---
+    let scheduleItems = [];
+    let selectedDate = new Date();
+    let activeCategory = "Tất cả";
+    const remindedIds = new Set();
+
+    function toIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatViDate(d) {
+      const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+      return `${days[d.getDay()]}, ${d.getDate()} Tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
+    }
+
+    function calcDuration(start, end) {
+      const [sh, sm] = start.split(":").map(Number);
+      const [eh, em] = end.split(":").map(Number);
+      const mins = (eh * 60 + em) - (sh * 60 + sm);
+      if (mins <= 0) return "";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h}g ${m}p`;
+      if (h > 0) return `${h}g`;
+      return `${m}p`;
+    }
+
+    function switchView(view) {
+      document.getElementById("companionView").classList.toggle("hidden", view !== "pink");
+      document.getElementById("scheduleView").classList.toggle("hidden", view !== "schedule");
+      document.getElementById("tabPink").classList.toggle("active", view === "pink");
+      document.getElementById("tabSchedule").classList.toggle("active", view === "schedule");
+      if (view === "schedule") renderSchedule();
+    }
+
+    function shiftDate(delta) {
+      selectedDate.setDate(selectedDate.getDate() + delta);
+      renderSchedule();
+    }
+
+    function goToday() {
+      selectedDate = new Date();
+      renderSchedule();
+    }
+
+    function setCategoryFilter(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".sch-chip").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      renderSchedule();
+    }
+
+    function loadSchedulesLocal() {
+      try {
+        const raw = localStorage.getItem("pink_schedules_v1");
+        if (raw) {
+          scheduleItems = JSON.parse(raw);
+          renderSchedule();
+          return;
+        }
+      } catch (_) {}
+      const today = toIsoDate(new Date());
+      scheduleItems = [
+        { id: "seed-1", date: today, startTime: "06:30", endTime: "07:15", title: "Chạy bộ buổi sáng & giãn cơ", category: "Sức khỏe", note: "Chạy nhẹ 3km quanh công viên, uống đủ nước.", done: true },
+        { id: "seed-2", date: today, startTime: "08:30", endTime: "11:30", title: "Đọc tài liệu & viết code tính năng mới", category: "Công việc", note: "Hoàn thiện bố cục giao diện lịch trình.", done: true },
+        { id: "seed-3", date: today, startTime: "12:00", endTime: "13:30", title: "Ăn trưa & nghỉ ngơi", category: "Cá nhân", note: "Ngủ trưa 20 phút để nạp lại năng lượng.", done: false },
+        { id: "seed-4", date: today, startTime: "14:00", endTime: "15:30", title: "Họp nhóm & review tiến độ dự án", category: "Công việc", note: "Thống nhất các đầu việc ưu tiên.", done: false },
+      ];
+      renderSchedule();
+    }
+
+    async function persistSchedules() {
+      if (isPreview) {
+        try { localStorage.setItem("pink_schedules_v1", JSON.stringify(scheduleItems)); } catch (_) {}
+        return;
+      }
+      await rpcRequest("tools/call", { name: "app_schedule_save", arguments: { items: scheduleItems } });
+    }
+
+    function renderSchedule() {
+      const iso = toIsoDate(selectedDate);
+      document.getElementById("schDateTitle").textContent = formatViDate(selectedDate);
+
+      const dayItems = scheduleItems
+        .filter((x) => x.date === iso)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+      const doneCount = dayItems.filter((x) => x.done).length;
+      const pct = dayItems.length ? Math.round((doneCount / dayItems.length) * 100) : 0;
+      document.getElementById("schDoneText").textContent = `${doneCount}/${dayItems.length} hoàn thành`;
+      document.getElementById("schPercentText").textContent = `${pct}%`;
+      document.getElementById("schProgressFill").style.width = `${pct}%`;
+
+      const filtered = activeCategory === "Tất cả"
+        ? dayItems
+        : dayItems.filter((x) => x.category === activeCategory);
+
+      const now = new Date();
+      const isToday = iso === toIsoDate(now);
+      const nowHm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      const listEl = document.getElementById("schTimeline");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="sch-empty">Chưa có lịch trình nào. Bấm "+ Thêm lịch trình" để tạo mới nhé!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, idx) => {
+        const isLive = isToday && !item.done && item.startTime <= nowHm && nowHm <= item.endTime;
+        const rowCls = item.done ? "done" : (isLive ? "active" : "");
+        const dur = calcDuration(item.startTime, item.endTime);
+        const lineHtml = idx < filtered.length - 1 ? '<div class="sch-line"></div>' : "";
+        return `
+          <div class="sch-row ${rowCls}">
+            <div class="sch-time-col">
+              <div class="sch-time-label">${item.startTime}</div>
+              <div class="sch-dot"></div>
+              ${lineHtml}
+            </div>
+            <div class="sch-card">
+              <button class="sch-check" onclick="toggleScheduleDone('${item.id}')">${item.done ? "✓" : ""}</button>
+              <div class="sch-card-body">
+                <div class="sch-title-row">
+                  <div class="sch-title-wrap">
+                    <span class="sch-title">${escapeHtml(item.title)}</span>
+                    ${isLive ? '<span class="sch-live-badge">● Đang diễn ra</span>' : ""}
+                  </div>
+                  <div class="sch-actions">
+                    <button class="sch-icon-btn" title="Sửa" onclick="openScheduleModal('${item.id}')">✎</button>
+                    <button class="sch-icon-btn" title="Xóa" onclick="deleteSchedule('${item.id}')">🗑</button>
+                  </div>
+                </div>
+                <div class="sch-meta">
+                  <span>${item.startTime} - ${item.endTime}</span>
+                  ${dur ? `<span>· ${dur}</span>` : ""}
+                  <span class="sch-cat-tag">${escapeHtml(item.category)}</span>
+                </div>
+                ${item.note ? `<div class="sch-note">${escapeHtml(item.note)}</div>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function toggleScheduleDone(id) {
+      const target = scheduleItems.find((x) => x.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      renderSchedule();
+      await persistSchedules();
+    }
+
+    async function deleteSchedule(id) {
+      scheduleItems = scheduleItems.filter((x) => x.id !== id);
+      renderSchedule();
+      await persistSchedules();
+    }
+
+    function openScheduleModal(editId = "") {
+      const item = editId ? scheduleItems.find((x) => x.id === editId) : null;
+      document.getElementById("schModalTitle").textContent = item ? "Chỉnh sửa lịch trình" : "Thêm lịch trình";
+      document.getElementById("schEditId").value = item ? item.id : "";
+      document.getElementById("schTitle").value = item ? item.title : "";
+      document.getElementById("schStart").value = item ? item.startTime : "09:00";
+      document.getElementById("schEnd").value = item ? item.endTime : "10:00";
+      document.getElementById("schCategory").value = item ? item.category : "Công việc";
+      document.getElementById("schNote").value = item ? item.note : "";
+      document.getElementById("schModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeScheduleModal() {
+      document.getElementById("schModalBackdrop").classList.add("hidden");
+    }
+
+    async function saveScheduleForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById("schEditId").value;
+      const payload = {
+        title: document.getElementById("schTitle").value.trim(),
+        startTime: document.getElementById("schStart").value,
+        endTime: document.getElementById("schEnd").value,
+        category: document.getElementById("schCategory").value,
+        note: document.getElementById("schNote").value.trim(),
+      };
+      if (editId) {
+        const idx = scheduleItems.findIndex((x) => x.id === editId);
+        if (idx !== -1) scheduleItems[idx] = { ...scheduleItems[idx], ...payload };
+      } else {
+        scheduleItems.push({
+          id: "sch-" + Date.now(),
+          date: toIsoDate(selectedDate),
+          done: false,
+          ...payload,
+        });
+      }
+      closeScheduleModal();
+      renderSchedule();
+      await persistSchedules();
+    }
+
+    function playChime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.46);
+      } catch (_) {}
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const today = toIsoDate(now);
+      const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      for (const item of scheduleItems) {
+        if (item.date === today && !item.done && item.startTime === hm && !remindedIds.has(item.id)) {
+          remindedIds.add(item.id);
+          playChime();
+          setDialogue(`Đến giờ rồi: ${item.title} (${item.startTime} - ${item.endTime})!`);
+          triggerBounce();
+        }
+      }
+    }, 15000);
+
+    // --- Pomodoro Timer ---
+    let totalSeconds = 50 * 60;
+    let timerHandle = null;
+
+    function renderTimer() {
+      const m = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const s = String(totalSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        return;
+      }
+      timerHandle = setInterval(() => {
+        if (totalSeconds > 0) {
+          totalSeconds--;
+          renderTimer();
+        } else {
+          clearInterval(timerHandle);
+          timerHandle = null;
+          setDialogue("Hết 50 phút rồi! Nghỉ ngơi một chút nhé.");
+          triggerBounce();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      totalSeconds = 50 * 60;
+      renderTimer();
+    }
+
+    init().catch((err) => setDialogue("Lỗi khởi tạo: " + err.message));
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Pink Dark",
+  "type": "dark",
+  "colors": {
+    "accent": "#ff6b9d",
+    "background": "#0b0e17",
+    "surface": "#121726",
+    "foreground": "#e8ecf4"
+  }
+}
+

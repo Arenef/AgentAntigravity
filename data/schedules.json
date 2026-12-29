@@ -1,0 +1,52 @@
+[
+  {
+    "category": "Sức khỏe",
+    "date": "2026-12-29",
+    "done": true,
+    "endTime": "07:15",
+    "id": "seed-1",
+    "note": "Chạy nhẹ 3km quanh công viên, uống đủ nước.",
+    "startTime": "06:30",
+    "title": "Chạy bộ buổi sáng & giãn cơ"
+  },
+  {
+    "category": "Công việc",
+    "date": "2026-12-29",
+    "done": true,
+    "endTime": "11:30",
+    "id": "seed-2",
+    "note": "Hoàn thiện bố cục giao diện lịch trình và kiểm tra responsive.",
+    "startTime": "08:30",
+    "title": "Đọc tài liệu & viết code tính năng mới"
+  },
+  {
+    "category": "Công việc",
+    "date": "2026-12-29",
+    "done": false,
+    "endTime": "15:30",
+    "id": "seed-4",
+    "note": "Thống nhất các đầu việc ưu tiên trong ngày.",
+    "startTime": "14:00",
+    "title": "Họp nhóm & review tiến độ dự án"
+  },
+  {
+    "category": "Cá nhân",
+    "date": "2026-12-29",
+    "done": true,
+    "endTime": "13:30",
+    "id": "sch-33b74917",
+    "note": "Thư giãn chơi game buổi trưa (đừng quên ăn uống đầy đủ nhé).",
+    "startTime": "12:00",
+    "title": "Chơi game"
+  },
+  {
+    "id": "sch-57659ee1",
+    "date": "2026-12-29",
+    "startTime": "20:00",
+    "endTime": "21:00",
+    "title": "Giặt đồ",
+    "category": "Cá nhân",
+    "note": "Giặt và phơi đồ buổi tối.",
+    "done": false
+  }
+]
